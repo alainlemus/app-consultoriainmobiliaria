@@ -174,6 +174,19 @@ export default function DocumentosExpediente({ expedienteId, acreditadoEnApp = f
         <Ionicons name="add-circle" size={30} color={Colors.gold[400]} />
       </TouchableOpacity>
 
+      {/* Un solo PDF con todos los documentos: el servidor lo separa y el asesor confirma */}
+      <TouchableOpacity
+        style={styles.solicitarBtn}
+        activeOpacity={0.85}
+        onPress={() => router.push({ pathname: '/expedientes/pdf-combinado', params: { expedienteId: String(expedienteId) } })}
+      >
+        <Ionicons name="documents" size={22} color={Colors.gold[700]} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.solicitarLabel}>Subir PDF con varios documentos</Text>
+          <Text style={styles.solicitarSub}>Lo separamos por documento y tú confirmas</Text>
+        </View>
+      </TouchableOpacity>
+
       {/* Solo administradores: pedir al acreditado un documento que faltaba */}
       {isSuperAdmin && (
         <TouchableOpacity style={styles.solicitarBtn} activeOpacity={0.85} onPress={() => { setNotaFalta(''); setParaQuien(acreditadoEnApp ? 'acreditado' : 'asesor'); setSolicitando(true); }}>

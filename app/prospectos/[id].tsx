@@ -471,9 +471,18 @@ export default function DetalleProspectoScreen() {
               />
             )}
             <ActionRow
+              icon="calculator"
+              label="Simular crédito"
+              sublabel={contacto.ultima_simulacion
+                ? `Última: $${Math.round(contacto.ultima_simulacion.monto_credito).toLocaleString('es-MX')} · ${fmt(contacto.ultima_simulacion.created_at)}`
+                : 'Con los talones del cliente; queda guardado aquí'}
+              onPress={() => router.push({ pathname: '/simulador', params: { contactoId: String(contacto.id), contactoNombre: contacto.nombre } })}
+              border
+            />
+            <ActionRow
               icon="search"
               label="Precalificar"
-              sublabel="Simulador FOVISSSTE"
+              sublabel="Simulador oficial FOVISSSTE"
               onPress={() => Linking.openURL('https://inscripcioncontinua.fovissste.gob.mx/simulador/')}
               border
             />

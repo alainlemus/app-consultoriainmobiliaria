@@ -4,6 +4,27 @@ Formato: cada versión publicada en tienda. Ver `RELEASING.md`.
 
 ## [Sin publicar]
 
+## [2.13.1] - 2026-12-07
+
+### Agregado
+- Simulador sin internet: el cálculo se hace en el teléfono con los parámetros que configura la oficina (se guardan cada vez que hay señal), así que funciona en ruta y con 2G/3G. Sin señal, la app avisa que el talón se captura a mano, y lo que se guarda (en un prospecto existente, en uno nuevo o en uno que también se creó sin señal y aparece como «Pendiente de subir») se sube solo cuando regresa la señal.
+- Simulador: crédito conyugal cuando el cónyuge cotiza en INFONAVIT. Se escribe el monto de su precalificación INFONAVIT; se le resta la parte de escrituras y se muestra el total de los dos créditos.
+- Simulador: programa FOVISSSTE Mujeres (tasa sugerida del 3.5 %), importe neto de cada plaza y revisión de liquidez (si el neto alcanza para el descuento quincenal), y lo que aporta la dependencia.
+
+### Cambiado
+- Simulador, con las reglas que confirmó la SOFOM: descuento del 30 % del sueldo base en cada plaza (se muestra por quincena), pensionados con crédito a 20 años y sin límite de edad para activos. Si el archivo trae varios talones, se usa el último sin preguntar. Las fotos del talón se reducen antes de enviarlas y, si la señal es muy lenta, se ofrece capturar a mano.
+- Ayuda: la sección del simulador se actualizó con estos cambios.
+
+### Corregido
+- Simulador: si la señal parpadea ya no se reinician la tasa ni el plazo capturados; la tasa y la edad se revisan antes de calcular (antes el resultado salía pero no se podía guardar).
+
+## [2.13.0] - 2026-12-07
+
+### Agregado
+- Expediente → Documentos: botón «Subir PDF con varios documentos». El asesor elige el PDF con todos los documentos del cliente y la app muestra cómo se separó, con una miniatura de cada página: un documento por tipo (acta, INE, talones…), las páginas que no se reconocieron y las que parecen de otra persona. Puede mover o descartar páginas, cambiar el tipo de un documento y asignar las sin identificar. Nada se guarda hasta que confirma, y entonces cada documento queda en su lugar del checklist. Requiere backend 1.20.0.
+- Simulador de crédito FOVISSSTE (botón «Simulador» en el inicio y «Simular crédito» en cada prospecto). El talón se toma con la cámara (varios de corrido), se sube en PDF o foto, o se capturan a mano los 5 seguros del ISSSTE; calcula el sueldo base exacto como la SOFOM, con varias plazas, y muestra el monto estimado, el pago máximo, la mensualidad y la vivienda que alcanza con la subcuenta. También para pensionados. Desde el inicio, la simulación se guarda en un prospecto existente o se crea uno nuevo con ella; desde un prospecto queda guardada ahí. Trae instrucciones paso a paso («¿Cómo se usa?» en la pantalla y una sección nueva en Ayuda). Requiere backend 1.20.0.
+- Ayuda: novedades del simulador y del PDF con varios documentos.
+
 ## [2.12.0] - 2026-11-18
 
 ### Agregado

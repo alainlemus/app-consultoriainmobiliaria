@@ -7,12 +7,13 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Spacing, Typography, Radius } from '../../src/theme';
 import Input from '../../src/components/ui/Input';
 import EstadoSelectModal from '../../src/components/ui/EstadoSelectModal';
-import { createContacto, uploadSimuladorScreenshot } from '../../src/services/api';
+import { createContacto, guardarSimulacion, uploadSimuladorScreenshot } from '../../src/services/api';
+import type { EntradaSimulador } from '../../src/types';
 import { useSyncContext } from '../../src/contexts/SyncContext';
 import { upsertCacheContacto, encolarFotos, desencolarFotos } from '../../src/services/offline';
 import { persistirDocumento, limpiarArchivoLocal } from '../../src/utils/comprimirFoto';
@@ -33,6 +34,11 @@ const REGIMENES: { value: string; label: string }[] = [
 
 export default function NuevoProspectoScreen() {
   const router = useRouter();
+  // Viene del simulador: la simulación se guarda junto con el prospecto (también sin señal)
+  const { simulacion: simulacionJson } = useLocalSearchParams<{ simulacion?: string }>();
+  const simulacion: EntradaSimulador | null = (() => {
+    try { return simulacionJson ? JSON.parse(simulacionJson) as EntradaSimulador : null; } catch { return null; }
+  })();
   const insets = useSafeAreaInsets();
   const { online, encolar } = useSyncContext();
 
@@ -120,7 +126,7 @@ export default function NuevoProspectoScreen() {
 
       if (!online) {
         // ── Sin internet: encolar JSON + persistir imágenes en documentDirectory ──
-        const localId = await encolar('crear_contacto', payload);
+        const localId = await encolar('crear_contacto', simulacion ? { ...payload, simulacion } : payload);
         await upsertCacheContacto({
           id:               0,
           _local_id:        localId,
@@ -145,7 +151,7 @@ export default function NuevoProspectoScreen() {
         const msg = (e instanceof Error ? e.message : '').toLowerCase();
         if (msg.includes('network') || msg.includes('failed') || msg.includes('timeout')) {
           // Red caída → encolar sin fotos y avisar
-          const localId = await encolar('crear_contacto', payload);
+          const localId = await encolar('crear_contacto', simulacion ? { ...payload, simulacion } : payload);
           await upsertCacheContacto({
             id: 0, _local_id: localId, _pendiente_sync: true,
             nombre: payload.nombre, telefono: payload.telefono,
@@ -181,6 +187,21 @@ export default function NuevoProspectoScreen() {
         );
       }
 
+      // Desde el simulador: guardar la simulación en el prospecto nuevo y abrir su ficha
+      if (simulacion && contacto.id) {
+        await guardarSimulacion(simulacion, contacto.id).catch(async (err: unknown) => {
+          const m = (err instanceof Error ? err.message : '').toLowerCase();
+          if (/network|failed|timeout|abort/.test(m)) {
+            // La señal falló justo aquí: se encola y se sube sola
+            await encolar('crear_simulacion', { ...simulacion, contacto_id: contacto.id } as unknown as Record<string, unknown>);
+          } else {
+            Alert.alert('Prospecto creado', `No se pudo guardar la simulación: ${err instanceof Error ? err.message : ''} Vuelve a calcularla desde el prospecto.`);
+          }
+        });
+        router.replace(`/prospectos/${contacto.id}`);
+        return;
+      }
+
       setAviso({ offline: false });
     } catch (e: unknown) {
       setErrors({ nombre: e instanceof Error ? e.message : 'Error al guardar.' });
@@ -209,6 +230,13 @@ export default function NuevoProspectoScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+
+        {simulacion ? (
+          <View style={styles.avisoSimulacion}>
+            <Ionicons name="calculator" size={18} color={Colors.gold[700]} />
+            <Text style={styles.avisoSimulacionText}>La simulación que hiciste quedará guardada en este prospecto.</Text>
+          </View>
+        ) : null}
 
         {/* ── Datos personales ──────────────────────────────────────── */}
         <Text style={styles.sectionLabel}>Datos del prospecto</Text>
@@ -487,6 +515,8 @@ export default function NuevoProspectoScreen() {
 // ── Estilos ─────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+  avisoSimulacion:     { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.gold[50], borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.gold[400], padding: Spacing.md, marginBottom: Spacing.md },
+  avisoSimulacionText: { flex: 1, color: Colors.gold[700], fontSize: Typography.fontSize.sm },
   // Aviso de guardado
   avisoBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.xl },
   avisoCard:     { width: '100%', backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.xl, alignItems: 'center' },
