@@ -4,6 +4,8 @@ Formato: cada versión publicada en tienda. Ver `RELEASING.md`.
 
 ## [Sin publicar]
 
+## [2.13.1] - 2026-12-07
+
 ### Agregado
 - Simulador sin internet: el cálculo se hace en el teléfono con los parámetros que configura la oficina (se guardan cada vez que hay señal), así que funciona en ruta y con 2G/3G. Sin señal, la app avisa que el talón se captura a mano, y lo que se guarda (en un prospecto existente, en uno nuevo o en uno que también se creó sin señal y aparece como «Pendiente de subir») se sube solo cuando regresa la señal.
 - Simulador: crédito conyugal cuando el cónyuge cotiza en INFONAVIT. Se escribe el monto de su precalificación INFONAVIT; se le resta la parte de escrituras y se muestra el total de los dos créditos.
