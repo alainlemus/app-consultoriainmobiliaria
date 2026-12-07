@@ -4,6 +4,8 @@ Formato: cada versión publicada en tienda. Ver `RELEASING.md`.
 
 ## [Sin publicar]
 
+## [2.13.0] - 2026-12-07
+
 ### Agregado
 - Expediente → Documentos: botón «Subir PDF con varios documentos». El asesor elige el PDF con todos los documentos del cliente y la app muestra cómo se separó, con una miniatura de cada página: un documento por tipo (acta, INE, talones…), las páginas que no se reconocieron y las que parecen de otra persona. Puede mover o descartar páginas, cambiar el tipo de un documento y asignar las sin identificar. Nada se guarda hasta que confirma, y entonces cada documento queda en su lugar del checklist. Requiere backend 1.20.0.
 - Simulador de crédito FOVISSSTE (botón «Simulador» en el inicio y «Simular crédito» en cada prospecto). El talón se toma con la cámara (varios de corrido), se sube en PDF o foto, o se capturan a mano los 5 seguros del ISSSTE; calcula el sueldo base exacto como la SOFOM, con varias plazas, y muestra el monto estimado, el pago máximo, la mensualidad y la vivienda que alcanza con la subcuenta. También para pensionados. Desde el inicio, la simulación se guarda en un prospecto existente o se crea uno nuevo con ella; desde un prospecto queda guardada ahí. Trae instrucciones paso a paso («¿Cómo se usa?» en la pantalla y una sección nueva en Ayuda). Requiere backend 1.20.0.
