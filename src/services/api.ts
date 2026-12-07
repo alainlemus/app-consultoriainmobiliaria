@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
-import { ApiResponse, AuthState, SyncResponse, OperacionSync, PaginatedResponse, Contacto, Expediente, Ubicacion, Documento, Escuela, SemaforoEscuela, Anuncio, EstadoAnuncio, RutaAsesor, RutaDia, RutaPunto, AcreditadoQr, AcreditadosQrMeta, Notificacion, NotificacionesPagina, Seguimiento, CuvInfo, OficinaCita, HuecoCita, Cita } from '../types';
+import { ApiResponse, AuthState, SyncResponse, OperacionSync, PaginatedResponse, Contacto, Expediente, Ubicacion, Documento, Escuela, SemaforoEscuela, Anuncio, EstadoAnuncio, RutaAsesor, RutaDia, RutaPunto, AcreditadoQr, AcreditadosQrMeta, Notificacion, NotificacionesPagina, Seguimiento, CuvInfo, OficinaCita, HuecoCita, Cita, EntradaSimulador, ResultadoSimulador, Simulacion, TalonLeido } from '../types';
 
 // Selecciona la URL según plataforma en desarrollo
 // iOS simulador  → 127.0.0.1:8080
@@ -488,6 +488,121 @@ async function postDocumento(path: string, uri: string, tipo: string, notas?: st
 
 export function uploadDocumento(expedienteId: number, uri: string, tipo: string, notas?: string, mimeType?: string, seccion?: string): Promise<Documento> {
   return postDocumento(`/expedientes/${expedienteId}/documentos`, uri, tipo, notas, mimeType, seccion);
+}
+
+// ── PDF con varios documentos (se separa en el servidor) ──────────────────────
+
+export interface PaginaPdfCombinado {
+  numero:        number;
+  tipo:          string | null;
+  tipo_label:    string | null;
+  otra_persona:  boolean;
+  miniatura_url: string;
+}
+
+export interface GrupoPdfCombinado {
+  tipo:           string;
+  tipo_documento: string;
+  seccion:        string;
+  otra_persona:   boolean;
+  curp:           string | null;
+  paginas:        number[];
+}
+
+export interface AnalisisPdfCombinado {
+  id:              number;
+  total_paginas:   number;
+  paginas:         PaginaPdfCombinado[];
+  grupos:          GrupoPdfCombinado[];
+  sin_identificar: number[];
+  opciones:        { nombre: string; seccion: string }[];
+}
+
+async function errorDeRespuesta(response: Response, porDefecto: string): Promise<Error> {
+  const body = await response.json().catch(() => ({}));
+  const errores = body?.errors ? Object.values(body.errors as Record<string, string[]>).flat().join(' ') : '';
+  return new Error(errores || body?.message || `${porDefecto} (${response.status})`);
+}
+
+/** Sube el PDF completo; el servidor lee cada página y propone cómo separarlo. No guarda nada aún. */
+export async function analizarPdfCombinado(expedienteId: number, uri: string, nombre: string): Promise<AnalisisPdfCombinado> {
+  const token = await getToken();
+  const formData = new FormData();
+  formData.append('archivo', { uri, type: 'application/pdf', name: nombre || `expediente_${Date.now()}.pdf` } as unknown as Blob);
+
+  const response = await fetch(`${API_BASE}/expedientes/${expedienteId}/documentos/pdf-combinado`, {
+    method:  'POST',
+    headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
+    body:    formData,
+  });
+  if (!response.ok) throw await errorDeRespuesta(response, 'No se pudo analizar el PDF');
+
+  return (await response.json()).data as AnalisisPdfCombinado;
+}
+
+/** Guarda un documento por grupo, con las páginas que confirmó el asesor. */
+export async function confirmarPdfCombinado(
+  expedienteId: number,
+  cargaId: number,
+  grupos: { tipo_documento: string; seccion: string; paginas: number[] }[],
+): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>(`/expedientes/${expedienteId}/documentos/pdf-combinado/${cargaId}/confirmar`, {
+    method: 'POST',
+    body:   JSON.stringify({ grupos }),
+  });
+}
+
+// ── Simulador de crédito FOVISSSTE ────────────────────────────────────────────
+
+export interface ParametrosSimulador {
+  tasas:        Record<'uma' | 'pesos', { min: number; max: number; default: number }>;
+  plazo_maximo: number;
+  uma_mensual:  number;
+  tope_uma:     number;
+  tope_pesos:   number;
+}
+
+export async function getParametrosSimulador(): Promise<ParametrosSimulador> {
+  return (await apiFetch<{ data: ParametrosSimulador }>('/simulador/parametros')).data;
+}
+
+/** Lee los 5 seguros ISSSTE de un talón (PDF o foto). Puede traer varios talones (uno por página). */
+export async function leerTalon(uri: string, mimeType: string, nombre: string): Promise<TalonLeido[]> {
+  const token = await getToken();
+  const formData = new FormData();
+  formData.append('archivo', { uri, type: mimeType, name: nombre } as unknown as Blob);
+
+  const response = await fetch(`${API_BASE}/simulador/talon`, {
+    method:  'POST',
+    headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
+    body:    formData,
+  });
+  if (!response.ok) throw await errorDeRespuesta(response, 'No se pudo leer el talón');
+
+  return (await response.json()).data as TalonLeido[];
+}
+
+export async function calcularSimulacion(entrada: EntradaSimulador): Promise<ResultadoSimulador> {
+  return (await apiFetch<{ data: ResultadoSimulador }>('/simulador/calcular', { method: 'POST', body: JSON.stringify(entrada) })).data;
+}
+
+/** Guarda la simulación; con contactoId queda ligada a ese prospecto. */
+export async function guardarSimulacion(entrada: EntradaSimulador, contactoId?: number): Promise<Simulacion> {
+  return (await apiFetch<{ data: Simulacion }>('/simulaciones', {
+    method: 'POST',
+    body:   JSON.stringify({ ...entrada, ...(contactoId ? { contacto_id: contactoId } : {}) }),
+  })).data;
+}
+
+export async function vincularSimulacion(simulacionId: number, contactoId: number): Promise<Simulacion> {
+  return (await apiFetch<{ data: Simulacion }>(`/simulaciones/${simulacionId}/prospecto`, {
+    method: 'PUT',
+    body:   JSON.stringify({ contacto_id: contactoId }),
+  })).data;
+}
+
+export async function getSimulacionesProspecto(contactoId: number): Promise<Simulacion[]> {
+  return (await apiFetch<{ data: Simulacion[] }>(`/contactos/${contactoId}/simulaciones`)).data;
 }
 
 /** Documentos ya subidos del expediente (sin los renglones de checklist vacíos). */

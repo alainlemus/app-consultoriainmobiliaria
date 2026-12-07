@@ -158,6 +158,7 @@ export default function DashboardScreen() {
           <SectionHeader title="Acciones" />
           <View style={styles.actionsGrid}>
             <ActionTile icon="person-add" label="Nuevo prospecto" onPress={() => router.push('/prospectos/nuevo')} primary />
+            <ActionTile icon="calculator" label="Simulador" onPress={() => router.push('/simulador')} />
             {/* Contratos: disponible para todos los asesores y el administrador */}
             {(isSuperAdmin || isAsesor) && (
               <ActionTile icon="document-text" label="Contratos" onPress={() => router.push('/contratos')} />

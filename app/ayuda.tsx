@@ -36,6 +36,8 @@ const SECCIONES: Seccion[] = [
     titulo: 'Novedades',
     subtitulo: 'Lo nuevo y lo que ya no está',
     pasos: [
+      { icono: 'calculator', titulo: 'Nuevo: Simulador FOVISSSTE', desc: 'Inicio → Simulador, o «Simular crédito» en un prospecto. Con el talón del cliente calcula el sueldo base exacto y el crédito estimado, y lo guardas en el prospecto. Mira la sección «Simulador de crédito» más abajo.' },
+      { icono: 'documents', titulo: 'Nuevo: PDF con varios documentos', desc: 'En el expediente → Documentos, «Subir PDF con varios documentos»: subes el PDF con todo lo del cliente, lo separamos por documento y tú confirmas viendo cada página.' },
       { icono: 'folder', titulo: 'Nuevo: Expedientes con documentos', desc: 'Cuando un prospecto se vuelve cliente abres su expediente y ahí escaneas o subes sus documentos. La pestaña Expedientes muestra cuántos documentos tiene cada cliente.' },
       { icono: 'alert-circle', titulo: 'Nuevo: Requisitos antes de subir', desc: 'Al elegir el tipo de documento ves qué debe cumplir (vigencia, últimos 3 talones, no mayor a 3 meses…) y, antes de subirlo, te pedimos confirmar que lo revisaste.' },
       { icono: 'shield-checkmark', titulo: 'Nuevo: Validación de documentos', desc: 'Cada documento aparece En revisión, Validado o Rechazado (con el motivo). Solo un administrador valida o rechaza.' },
@@ -61,6 +63,24 @@ const SECCIONES: Seccion[] = [
       { icono: 'apps', titulo: 'Las 4 pestañas', desc: 'Inicio (resumen y acciones), Prospectos (personas que estás evaluando), Expedientes (clientes con sus documentos) y Perfil.' },
       { icono: 'home', titulo: 'Inicio', desc: 'Muestra cuántos prospectos y expedientes tienes (tócalos para abrirlos), el botón Nuevo prospecto, Contratos, el Mapa, las Rutas y el interruptor de Ruta.' },
       { icono: 'person', titulo: 'Perfil', desc: 'Ahí editas tu nombre y teléfono, cambias tu foto de perfil, ves esta guía y cierras sesión.' },
+    ],
+  },
+  {
+    id: 'simulador',
+    icono: 'calculator',
+    titulo: 'Simulador de crédito',
+    subtitulo: 'Cuánto le prestan a tu cliente (Mi FOVISSSTE)',
+    pasos: [
+      { icono: 'open', titulo: '1. Ábrelo', desc: 'Desde Inicio → Simulador, o desde un prospecto con «Simular crédito» (así queda guardado en ese prospecto).' },
+      { icono: 'person', titulo: '2. Elige el tipo de cliente', desc: 'Trabajador activo (con talón de pago) o Pensionado (con el monto de su pensión mensual).' },
+      { icono: 'camera', titulo: '3. Lee el talón', desc: 'Toca «Tomar foto» y escanea el talón completo (puedes escanear varios de corrido) o «Subir PDF o foto». Si hay varios talones, elige el más reciente. La app llena sola los 5 seguros del ISSSTE.' },
+      { icono: 'create', titulo: 'O captúralos a mano', desc: 'En la parte de descuentos del talón busca los renglones 204A (retiro), 202A y 202B (salud), 204B (invalidez y vida) y 204C (servicios sociales y culturales). Escribe el importe de cada uno.' },
+      { icono: 'layers', titulo: '¿Tiene más de una plaza?', desc: 'Toca «Agregar otra plaza» y lee o captura el talón de cada plaza. Los sueldos se suman.' },
+      { icono: 'alert-circle', titulo: 'Si sale un aviso', desc: 'Si los importes no cuadran entre sí, uno quedó mal leído o capturado: compáralos con el talón. Si no se leyeron todos, completa los que falten.' },
+      { icono: 'options', titulo: '4. Datos del crédito', desc: 'En UMA o en pesos, tasa (viene una sugerida dentro del rango oficial), plazo (hasta 30 años) y, si lo sabes, el saldo de la subcuenta de vivienda y la edad.' },
+      { icono: 'calculator', titulo: '5. Calcula', desc: 'Verás el monto estimado del crédito, el pago máximo (35 % del sueldo base: 30 % nómina + 5 % subcuenta), la mensualidad y, con la subcuenta, hasta cuánto puede costar la vivienda.' },
+      { icono: 'link', titulo: '6. Guárdalo', desc: 'Desde un prospecto: «Guardar en el prospecto». Desde Inicio: «Guardar en un prospecto» (lo buscas por nombre) o «Crear prospecto nuevo con esta simulación». La última simulación se ve en el prospecto.' },
+      { icono: 'information-circle', titulo: 'Es un estimado', desc: 'El sueldo base y el pago máximo se calculan igual que la SOFOM. El monto final lo autoriza FOVISSSTE y puede variar por la tasa que le asignen o por préstamos que ya tenga.' },
     ],
   },
   {

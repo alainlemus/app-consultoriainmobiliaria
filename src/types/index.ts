@@ -75,6 +75,8 @@ export interface Contacto {
     folio?: string | null;
     estado: string;
   } | null;
+  // Última simulación de crédito ligada — solo viene en el endpoint show (detalle)
+  ultima_simulacion?: Simulacion | null;
   // Campos para gestión offline local
   _local_id?:       string;
   _pendiente_sync?: boolean;
@@ -515,4 +517,72 @@ export interface RutaAsesor {
   name:         string;
   puntos_hoy:   number;   // puntos registrados hoy (0 si no registró)
   total_puntos: number;   // total histórico de puntos
+}
+
+// ── Simulador de crédito FOVISSSTE ────────────────────────────────────────────
+
+/** Los 5 seguros ISSSTE de una plaza (importes quincenales del talón). */
+export interface SegurosPlaza {
+  retiro:            number | null;
+  salud_activo:      number | null;
+  salud_pensionados: number | null;
+  invalidez:         number | null;
+  servicios:         number | null;
+}
+
+export interface EntradaSimulador {
+  modalidad:            'activo' | 'pensionado';
+  esquema:              'uma' | 'pesos';
+  plazas?:              SegurosPlaza[];
+  sueldo_base_mensual?: number | null;
+  pension_mensual?:     number | null;
+  subcuenta?:           number | null;
+  tasa?:                number | null;
+  plazo?:               number | null;
+  edad?:                number | null;
+}
+
+export interface ResultadoSimulador {
+  modalidad:             'activo' | 'pensionado';
+  esquema:               'uma' | 'pesos';
+  plazas:                { plaza: number; sueldo_base_quincenal: number; suma_seguros: number; revisar: boolean }[];
+  sueldo_base_quincenal: number;
+  sueldo_base_mensual:   number;
+  porcentaje_pago:       number;
+  pago_maximo_mensual:   number;
+  pago_maximo_quincenal: number;
+  tasa_anual:            number;
+  plazo_anios:           number;
+  monto_por_capacidad:   number;
+  tope:                  number;
+  llego_al_tope:         boolean;
+  monto_credito:         number;
+  subcuenta:             number;
+  valor_vivienda:        number;
+  mensualidad:           number;
+  avisos:                string[];
+  notas:                 string[];
+}
+
+export interface Simulacion {
+  id:                  number;
+  contacto_id:         number | null;
+  contacto_nombre:     string | null;
+  modalidad:           'activo' | 'pensionado';
+  esquema:             'uma' | 'pesos';
+  entrada:             EntradaSimulador;
+  resultado:           ResultadoSimulador;
+  sueldo_base_mensual: number;
+  monto_credito:       number;
+  asesor:              string | null;
+  created_at:          string;
+}
+
+export interface TalonLeido {
+  pagina:                number;
+  quincena:              string | null;
+  seguros:               SegurosPlaza;
+  completo:              boolean;
+  sueldo_base_quincenal: number;
+  revisar:               boolean;
 }

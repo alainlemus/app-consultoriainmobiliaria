@@ -7,12 +7,12 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Spacing, Typography, Radius } from '../../src/theme';
 import Input from '../../src/components/ui/Input';
 import EstadoSelectModal from '../../src/components/ui/EstadoSelectModal';
-import { createContacto, uploadSimuladorScreenshot } from '../../src/services/api';
+import { createContacto, uploadSimuladorScreenshot, vincularSimulacion } from '../../src/services/api';
 import { useSyncContext } from '../../src/contexts/SyncContext';
 import { upsertCacheContacto, encolarFotos, desencolarFotos } from '../../src/services/offline';
 import { persistirDocumento, limpiarArchivoLocal } from '../../src/utils/comprimirFoto';
@@ -33,6 +33,8 @@ const REGIMENES: { value: string; label: string }[] = [
 
 export default function NuevoProspectoScreen() {
   const router = useRouter();
+  // Viene del simulador: al crear el prospecto se le liga esa simulación
+  const { simulacionId } = useLocalSearchParams<{ simulacionId?: string }>();
   const insets = useSafeAreaInsets();
   const { online, encolar } = useSyncContext();
 
@@ -118,6 +120,12 @@ export default function NuevoProspectoScreen() {
         } : {}),
       };
 
+      if (!online && simulacionId) {
+        // La simulación vive en el servidor: sin internet no se puede ligar al prospecto
+        Alert.alert('Sin internet', 'Para guardar el prospecto con la simulación necesitas conexión. Inténtalo de nuevo con señal.');
+        return;
+      }
+
       if (!online) {
         // ── Sin internet: encolar JSON + persistir imágenes en documentDirectory ──
         const localId = await encolar('crear_contacto', payload);
@@ -181,6 +189,15 @@ export default function NuevoProspectoScreen() {
         );
       }
 
+      // Desde el simulador: ligar la simulación y abrir la ficha del prospecto nuevo
+      if (simulacionId && contacto.id) {
+        await vincularSimulacion(Number(simulacionId), contacto.id).catch(() => {
+          Alert.alert('Prospecto creado', 'No se pudo ligar la simulación. Vuelve a calcularla desde el prospecto.');
+        });
+        router.replace(`/prospectos/${contacto.id}`);
+        return;
+      }
+
       setAviso({ offline: false });
     } catch (e: unknown) {
       setErrors({ nombre: e instanceof Error ? e.message : 'Error al guardar.' });
@@ -209,6 +226,13 @@ export default function NuevoProspectoScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+
+        {simulacionId ? (
+          <View style={styles.avisoSimulacion}>
+            <Ionicons name="calculator" size={18} color={Colors.gold[700]} />
+            <Text style={styles.avisoSimulacionText}>La simulación que hiciste quedará guardada en este prospecto.</Text>
+          </View>
+        ) : null}
 
         {/* ── Datos personales ──────────────────────────────────────── */}
         <Text style={styles.sectionLabel}>Datos del prospecto</Text>
@@ -487,6 +511,8 @@ export default function NuevoProspectoScreen() {
 // ── Estilos ─────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+  avisoSimulacion:     { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.gold[50], borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.gold[400], padding: Spacing.md, marginBottom: Spacing.md },
+  avisoSimulacionText: { flex: 1, color: Colors.gold[700], fontSize: Typography.fontSize.sm },
   // Aviso de guardado
   avisoBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.xl },
   avisoCard:     { width: '100%', backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.xl, alignItems: 'center' },
