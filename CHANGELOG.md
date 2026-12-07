@@ -4,6 +4,18 @@ Formato: cada versión publicada en tienda. Ver `RELEASING.md`.
 
 ## [Sin publicar]
 
+### Agregado
+- Simulador sin internet: el cálculo se hace en el teléfono con los parámetros que configura la oficina (se guardan cada vez que hay señal), así que funciona en ruta y con 2G/3G. Sin señal, la app avisa que el talón se captura a mano, y lo que se guarda (en un prospecto existente, en uno nuevo o en uno que también se creó sin señal y aparece como «Pendiente de subir») se sube solo cuando regresa la señal.
+- Simulador: crédito conyugal cuando el cónyuge cotiza en INFONAVIT. Se escribe el monto de su precalificación INFONAVIT; se le resta la parte de escrituras y se muestra el total de los dos créditos.
+- Simulador: programa FOVISSSTE Mujeres (tasa sugerida del 3.5 %), importe neto de cada plaza y revisión de liquidez (si el neto alcanza para el descuento quincenal), y lo que aporta la dependencia.
+
+### Cambiado
+- Simulador, con las reglas que confirmó la SOFOM: descuento del 30 % del sueldo base en cada plaza (se muestra por quincena), pensionados con crédito a 20 años y sin límite de edad para activos. Si el archivo trae varios talones, se usa el último sin preguntar. Las fotos del talón se reducen antes de enviarlas y, si la señal es muy lenta, se ofrece capturar a mano.
+- Ayuda: la sección del simulador se actualizó con estos cambios.
+
+### Corregido
+- Simulador: si la señal parpadea ya no se reinician la tasa ni el plazo capturados; la tasa y la edad se revisan antes de calcular (antes el resultado salía pero no se podía guardar).
+
 ## [2.13.0] - 2026-12-07
 
 ### Agregado

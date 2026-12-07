@@ -325,7 +325,8 @@ export type TipoOperacion =
   | 'actualizar_expediente'
   | 'subir_documento'
   | 'registrar_ubicacion'
-  | 'registrar_anuncio';
+  | 'registrar_anuncio'
+  | 'crear_simulacion';
 
 export interface OperacionSync {
   id_local:  string;
@@ -528,11 +529,15 @@ export interface SegurosPlaza {
   salud_pensionados: number | null;
   invalidez:         number | null;
   servicios:         number | null;
+  /** Neto que cobra en la quincena (para revisar la liquidez). */
+  neto?:             number | null;
 }
 
 export interface EntradaSimulador {
   modalidad:            'activo' | 'pensionado';
   esquema:              'uma' | 'pesos';
+  programa?:            string;
+  neto_quincenal?:      number | null;
   plazas?:              SegurosPlaza[];
   sueldo_base_mensual?: number | null;
   pension_mensual?:     number | null;
@@ -540,17 +545,31 @@ export interface EntradaSimulador {
   tasa?:                number | null;
   plazo?:               number | null;
   edad?:                number | null;
+  /** Conyugal INFONAVIT + FOVISSSTE: monto de la precalificación INFONAVIT del cónyuge. */
+  conyuge_infonavit_credito?:   number | null;
+  conyuge_infonavit_subcuenta?: number | null;
 }
 
 export interface ResultadoSimulador {
   modalidad:             'activo' | 'pensionado';
   esquema:               'uma' | 'pesos';
-  plazas:                { plaza: number; sueldo_base_quincenal: number; suma_seguros: number; revisar: boolean }[];
+  programa?:             string;
+  plazas:                {
+    plaza: number; sueldo_base_quincenal: number; suma_seguros: number; revisar: boolean;
+    descuento_quincenal: number; neto_quincenal: number | null; alcanza: boolean | null;
+  }[];
   sueldo_base_quincenal: number;
   sueldo_base_mensual:   number;
   porcentaje_pago:       number;
   pago_maximo_mensual:   number;
   pago_maximo_quincenal: number;
+  aportacion_dependencia_mensual?: number;
+  amortizacion_mensual?: number;
+  liquidez?:             { neto_quincenal: number; descuento_quincenal: number; le_queda: number; alcanza: boolean } | null;
+  conyugal?:             {
+    infonavit_credito: number; porcentaje_escrituras: number; escrituras: number;
+    infonavit_neto: number; infonavit_subcuenta: number; total_creditos: number;
+  } | null;
   tasa_anual:            number;
   plazo_anios:           number;
   monto_por_capacidad:   number;
@@ -581,6 +600,9 @@ export interface Simulacion {
 export interface TalonLeido {
   pagina:                number;
   quincena:              string | null;
+  periodo_fin?:          string | null;
+  neto?:                 number | null;
+  talones_en_archivo?:   number;
   seguros:               SegurosPlaza;
   completo:              boolean;
   sueldo_base_quincenal: number;
